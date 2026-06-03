@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}ML Dashboard{% endblock %} — UAS Machine Learning</title>
+  <meta name="description"
+    content="{% block meta_desc %}Dashboard hasil pelatihan model Machine Learning — Proyek UAS Kelompok{% endblock %}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  {% block head_extra %}{% endblock %}
+</head>
+
+<body>
+
+  <!-- ── Navbar ── -->
+  <nav class="navbar">
+    <a href="{{ url_for('index') }}" class="navbar-brand">
+      <div class="brand-icon"><span class="brand-text">ML</span></div>
+      <span>ML Dashboard</span>
+    </a>
+
+    <div class="navbar-divider"></div>
+
+    <div class="navbar-nav">
+      <a href="{{ url_for('index') }}" class="nav-link {% if request.endpoint == 'index' %}active{% endif %}">
+        Overview
+      </a>
+
+      <a href="{{ url_for('knn') }}" class="nav-link {% if request.endpoint == 'knn' %}active{% endif %}">
+        <span class="nav-dot" style="background:#3B6FC4"></span>
+        KNN
+      </a>
+
+      <a href="{{ url_for('lightgbm') }}" class="nav-link {% if request.endpoint == 'lightgbm' %}active{% endif %}">
+        <span class="nav-dot" style="background:#D4900C"></span>
+        LightGBM
+      </a>
+
+      <a href="{{ url_for('logistic') }}" class="nav-link {% if request.endpoint == 'logistic' %}active{% endif %}">
+        <span class="nav-dot" style="background:#2D8A4E"></span>
+        Logistic Regression
+      </a>
+
+      <a href="{{ url_for('random_forest') }}"
+        class="nav-link {% if request.endpoint == 'random_forest' %}active{% endif %}">
+        <span class="nav-dot" style="background:#B05D2C"></span>
+        Random Forest
+      </a>
+
+      <a href="{{ url_for('svm') }}" class="nav-link {% if request.endpoint == 'svm' %}active{% endif %}">
+        <span class="nav-dot" style="background:#6B3FC4"></span>
+        SVM
+      </a>
+
+      <div class="navbar-divider"></div>
+      <a href="{{ url_for('uji_model') }}"
+        class="nav-link nav-link-predict {% if request.endpoint == 'uji_model' %}active{% endif %}">
+        Uji Model
+      </a>
+    </div>
+  </nav>
+
+  <!-- ── Page Content ── -->
+  <div class="page-wrapper">
+    {% block content %}{% endblock %}
+  </div>
+
+  <!-- ── Footer ── -->
+  <footer class="footer">
+    UAS Machine Learning &nbsp;·&nbsp; Kelompok 2024 &nbsp;·&nbsp; 5 Arsitektur &nbsp;·&nbsp; 5 Dataset
+  </footer>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  {% block scripts %}{% endblock %}
+
+</body>
+
+</html>

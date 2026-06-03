@@ -1,0 +1,284 @@
+{% extends "base.html" %}
+{% block title %}Overview{% endblock %}
+
+{% block content %}
+
+<!-- Hero -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-label">UAS Machine Learning</div>
+    <h1 class="hero-title">
+      Hasil Eksperimen<br><span>5 Arsitektur ML</span>
+    </h1>
+    <p class="hero-desc">
+      Setiap anggota kelompok merancang arsitektur Machine Learning unik untuk dataset masing-masing,
+      lalu menguji arsitektur tersebut pada dataset anggota lain.
+      Dashboard ini menyajikan detail preprocessing, parameter, dan performa lintas dataset.
+    </p>
+    <div class="hero-meta">
+      <div class="hero-meta-item"><strong>5</strong> Dataset Medis</div>
+      <div class="hero-meta-item"><strong>5</strong> Arsitektur ML</div>
+      <div class="hero-meta-item"><strong>25</strong> Eksperimen</div>
+    </div>
+  </div>
+</section>
+
+<!-- Quick Stats -->
+<section class="section">
+  <div class="container">
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-value" style="color:#3B6FC4">96.01%</div>
+        <div class="stat-label">Best Accuracy</div>
+        <div class="stat-sub">KNN pada Fetal Health</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">5</div>
+        <div class="stat-label">Algoritma</div>
+        <div class="stat-sub">KNN, LightGBM, LR, RF, SVM</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">5</div>
+        <div class="stat-label">Dataset Medis</div>
+        <div class="stat-sub">Fetal, Cardio, Liver, Sleep, Diabetes</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">25+</div>
+        <div class="stat-label">Eksperimen</div>
+        <div class="stat-sub">Termasuk tuning & cross-dataset</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Model Cards -->
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <h2 class="section-title">
+      <div class="icon"></div>
+      Arsitektur & Dataset
+    </h2>
+
+    <div class="model-grid">
+      {% for card in cards %}
+      <a href="{{ card.url }}" class="model-card">
+        <div class="model-card-header">
+          <div class="model-icon" style="background:{{ card.color }}20; color:{{ card.color }}">
+            {{ card.icon }}
+          </div>
+          <div class="model-acc">
+            {% if card.best_acc %}
+            <div class="acc-value" style="color:{{ card.color }}">{{ "%.2f"|format(card.best_acc) }}%</div>
+            <div class="acc-label">Accuracy</div>
+            {% else %}
+            <div class="acc-value" style="color:#718096">N/A</div>
+            <div class="acc-label">Belum ada output</div>
+            {% endif %}
+          </div>
+        </div>
+        <div>
+          <div class="model-name">{{ card.name }}</div>
+          <div class="model-dataset">📂 Dataset: <strong>{{ card.dataset }}</strong></div>
+        </div>
+        <div class="model-desc">{{ card.description }}</div>
+        <div class="model-link" style="color:{{ card.color }}">
+          Lihat detail →
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Comparison Overview Chart -->
+<section class="section" style="padding-top:0; padding-bottom: 48px">
+  <div class="container">
+    <h2 class="section-title">
+      <div class="icon"></div>
+      Perbandingan Akurasi pada Dataset Masing-Masing
+    </h2>
+    <div class="chart-container">
+      <div class="chart-canvas-wrap" style="height:280px">
+        <canvas id="overviewChart"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Cross-Dataset Accuracy Matrix -->
+<section class="section" style="padding-top:0; padding-bottom:0">
+  <div class="container">
+    <h2 class="section-title">
+      <div class="icon"></div>
+      Matriks Akurasi Lintas Dataset (25 Eksperimen)
+    </h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Algoritma</th>
+            <th style="text-align:center; color:#3B6FC4">Fetal Health</th>
+            <th style="text-align:center; color:#D4900C">Cardiovascular</th>
+            <th style="text-align:center; color:#2D8A4E">Liver Disease</th>
+            <th style="text-align:center; color:#B05D2C">Sleep Health</th>
+            <th style="text-align:center; color:#6B3FC4">Diabetes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span style="font-weight:700; color:#3B6FC4">KNN</span> <span style="font-size:11px; color:var(--text-muted)">(Fetal Health)</span></td>
+            <td style="text-align:center; background:#EBF2FD; font-weight:700; color:#3B6FC4">96.01%</td>
+            <td style="text-align:center">71.63%</td>
+            <td style="text-align:center">65.52%</td>
+            <td style="text-align:center">89.33%</td>
+            <td style="text-align:center">72.80%</td>
+          </tr>
+          <tr>
+            <td><span style="font-weight:700; color:#D4900C">LightGBM</span> <span style="font-size:11px; color:var(--text-muted)">(Cardiovascular)</span></td>
+            <td style="text-align:center">93.90%</td>
+            <td style="text-align:center; background:#FEF5E7; font-weight:700; color:#D4900C">73.52%</td>
+            <td style="text-align:center">70.69%</td>
+            <td style="text-align:center">92.00%</td>
+            <td style="text-align:center">74.80%</td>
+          </tr>
+          <tr>
+            <td><span style="font-weight:700; color:#2D8A4E">Logistic Reg.</span> <span style="font-size:11px; color:var(--text-muted)">(Liver)</span></td>
+            <td style="text-align:center">86.85%</td>
+            <td style="text-align:center">72.48%</td>
+            <td style="text-align:center; background:#E8F6EE; font-weight:700; color:#2D8A4E">72.41%</td>
+            <td style="text-align:center">86.67%</td>
+            <td style="text-align:center">72.72%</td>
+          </tr>
+          <tr>
+            <td><span style="font-weight:700; color:#B05D2C">Random Forest</span> <span style="font-size:11px; color:var(--text-muted)">(Sleep Health)</span></td>
+            <td style="text-align:center">94.84%</td>
+            <td style="text-align:center">72.89%</td>
+            <td style="text-align:center">72.41%</td>
+            <td style="text-align:center; background:#F8EFE7; font-weight:700; color:#B05D2C">92.00%</td>
+            <td style="text-align:center">74.40%</td>
+          </tr>
+          <tr>
+            <td><span style="font-weight:700; color:#6B3FC4">SVM</span> <span style="font-size:11px; color:var(--text-muted)">(Diabetes)</span></td>
+            <td style="text-align:center">88.42%</td>
+            <td style="text-align:center">73.51%</td>
+            <td style="text-align:center">71.05%</td>
+            <td style="text-align:center">90.67%</td>
+            <td style="text-align:center; background:#F0EBFD; font-weight:700; color:#6B3FC4">73.89%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+      <div style="font-size:12px; color:var(--text-muted); margin-top:8px; text-align:right;">
+      Diagonal = akurasi model pada dataset sendiri (primary dataset)
+    </div>
+  </div>
+</section>
+
+<!-- Dataset Info Table -->
+<section class="section" style="padding-top: 32px; padding-bottom:56px">
+  <div class="container">
+    <h2 class="section-title">
+      <div class="icon"></div>
+      Informasi Dataset
+    </h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Dataset</th>
+            <th>Digunakan oleh</th>
+            <th>Jumlah Sampel</th>
+            <th>Jenis Klasifikasi</th>
+            <th>Label Target</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Fetal Health (CTG)</strong></td>
+            <td><span class="na-pill" style="background:#EBF2FD;color:#3B6FC4">KNN</span></td>
+            <td class="td-mono">2,126</td>
+            <td>Multi-class (3 kelas)</td>
+            <td>Normal, Suspect, Pathological</td>
+          </tr>
+          <tr>
+            <td><strong>Cardiovascular Disease</strong></td>
+            <td><span class="na-pill" style="background:#FEF5E7;color:#D4900C">LightGBM</span></td>
+            <td class="td-mono">68,081</td>
+            <td>Binary</td>
+            <td>Tidak Sakit, Sakit Jantung</td>
+          </tr>
+          <tr>
+            <td><strong>Liver Disease</strong></td>
+            <td><span class="na-pill" style="background:#E8F6EE;color:#2D8A4E">Logistic Regression</span></td>
+            <td class="td-mono">579</td>
+            <td>Binary</td>
+            <td>Penyakit Liver, Sehat</td>
+          </tr>
+          <tr>
+            <td><strong>Sleep Health</strong></td>
+            <td><span class="na-pill" style="background:#F8EFE7;color:#B05D2C">Random Forest</span></td>
+            <td class="td-mono">74,000+</td>
+            <td>Multi-class</td>
+            <td>No Disorder, Sleep Apnea, Insomnia</td>
+          </tr>
+          <tr>
+            <td><strong>Diabetes (BRFSS 2021)</strong></td>
+            <td><span class="na-pill" style="background:#F0EBFD;color:#6B3FC4">SVM</span></td>
+            <td class="td-mono">70,692</td>
+            <td>Binary</td>
+            <td>Tidak Diabetes, Diabetes</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+
+{% block scripts %}
+<script>
+const ctx = document.getElementById('overviewChart').getContext('2d');
+new Chart(ctx, {
+  type: 'bar',
+  data: {
+    labels: ['KNN\n(Fetal Health)', 'LightGBM\n(Cardiovascular)', 'Logistic Reg.\n(Liver)', 'Random Forest\n(Sleep Health)', 'SVM\n(Diabetes)'],
+    datasets: [{
+      label: 'Akurasi pada Dataset Sendiri (%)',
+      data: [96.01, 73.52, 72.41, 92.00, 73.89],
+      backgroundColor: ['#3B6FC4CC','#D4900CCC','#2D8A4ECC','#B05D2CCC','#6B3FC4CC'],
+      borderColor:     ['#3B6FC4',  '#D4900C',  '#2D8A4E',  '#B05D2C',  '#6B3FC4'],
+      borderWidth: 2,
+      borderRadius: 8,
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: ctx => ctx.raw != null ? ctx.raw.toFixed(2) + '%' : 'N/A'
+        }
+      }
+    },
+    scales: {
+      y: {
+        beginAtZero: false,
+        min: 60,
+        max: 100,
+        ticks: { callback: v => v + '%', font: { size: 12 } },
+        grid: { color: '#E2E8F0' }
+      },
+      x: {
+        ticks: { font: { size: 12 } },
+        grid: { display: false }
+      }
+    }
+  }
+});
+</script>
+{% endblock %}
+

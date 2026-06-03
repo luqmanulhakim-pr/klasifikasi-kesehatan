@@ -1,0 +1,570 @@
+{% extends "base.html" %}
+{% block title %}Uji Model KNN{% endblock %}
+
+{% block head_extra %}
+<style>
+  /* ── Predict page specific ── */
+  .predict-hero {
+    background: linear-gradient(135deg, #EBF2FD 0%, #F0EBFD 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 40px 0 32px;
+  }
+  .predict-hero .badge-algo {
+    background: white;
+    color: var(--blue);
+    border: 1px solid var(--blue-bg);
+    margin-bottom: 12px;
+  }
+  .model-meta-row {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+  }
+  .model-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text-soft);
+  }
+  .model-meta-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--blue);
+    flex-shrink: 0;
+  }
+
+  /* ── Feature Form ── */
+  .predict-layout {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 32px;
+    align-items: start;
+    padding: 36px 0 56px;
+  }
+  @media (max-width: 960px) {
+    .predict-layout { grid-template-columns: 1fr; }
+  }
+
+  .feature-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 640px) {
+    .feature-grid { grid-template-columns: 1fr; }
+  }
+
+  .feature-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .feature-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: 0.01em;
+  }
+  .feature-desc {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 2px;
+  }
+  .feature-input-wrap {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: white;
+    overflow: hidden;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .feature-input-wrap:focus-within {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(59, 111, 196, 0.1);
+  }
+  .feature-input {
+    flex: 1;
+    border: none;
+    outline: none;
+    padding: 8px 10px;
+    font-size: 13px;
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+    background: transparent;
+    color: var(--text);
+    width: 100%;
+  }
+  .feature-unit {
+    padding: 0 10px;
+    font-size: 11px;
+    color: var(--text-muted);
+    background: var(--bg-alt);
+    border-left: 1px solid var(--border);
+    height: 100%;
+    display: flex;
+    align-items: center;
+    min-width: 36px;
+    justify-content: center;
+    white-space: nowrap;
+  }
+
+  /* ── Sticky Result Panel ── */
+  .result-panel {
+    position: sticky;
+    top: 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* ── Result Box ── */
+  .result-box {
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+  .result-box.has-result { border-color: var(--result-color, var(--border)); }
+  .result-header {
+    padding: 20px 22px;
+    text-align: center;
+  }
+  .result-label-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+  .result-class {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 4px;
+  }
+  .result-confidence {
+    font-size: 13px;
+    color: var(--text-soft);
+    font-weight: 500;
+  }
+  .result-desc {
+    font-size: 13px;
+    padding: 14px 22px;
+    border-top: 1px solid var(--border);
+    color: var(--text-soft);
+    line-height: 1.6;
+  }
+
+  /* Probability bars */
+  .prob-section {
+    padding: 16px 22px;
+    border-top: 1px solid var(--border);
+  }
+  .prob-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+  .prob-row {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .prob-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .prob-item-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .prob-bar-bg {
+    height: 6px;
+    background: var(--bg-alt);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .prob-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* ── Pending placeholder ── */
+  .result-placeholder {
+    border: 2px dashed var(--border);
+    border-radius: 12px;
+    padding: 40px 22px;
+    text-align: center;
+    color: var(--text-muted);
+  }
+  .result-placeholder-icon {
+    width: 48px; height: 48px;
+    background: var(--bg-alt);
+    border-radius: 50%;
+    margin: 0 auto 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--blue);
+  }
+
+  /* ── Submit button ── */
+  .predict-btn {
+    width: 100%;
+    padding: 13px 20px;
+    background: var(--blue);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    font-family: 'Inter', sans-serif;
+  }
+  .predict-btn:hover { background: #2D5BA8; }
+  .predict-btn:active { transform: scale(0.99); }
+
+  .reset-btn {
+    width: 100%;
+    padding: 10px 20px;
+    background: white;
+    color: var(--text-soft);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+    font-family: 'Inter', sans-serif;
+  }
+  .reset-btn:hover { border-color: var(--text-muted); color: var(--text); }
+
+  /* ── Feature group headers ── */
+  .feature-section-hdr {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .feature-section-hdr-bar {
+    width: 3px; height: 14px;
+    border-radius: 2px;
+    background: var(--blue);
+  }
+  .feature-section-hdr-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<div class="predict-hero">
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="{{ url_for('index') }}">Overview</a>
+      <span class="breadcrumb-sep">/</span>
+      <a href="{{ url_for('knn') }}">KNN</a>
+      <span class="breadcrumb-sep">/</span>
+      <span>Uji Model</span>
+    </div>
+
+    <div class="badge-algo" style="background:white; color:var(--blue); border:1px solid #D4E4F7; margin-top:12px;">
+      K-Nearest Neighbors
+    </div>
+
+    <h1 class="page-title" style="margin-top:8px;">Uji Kinerja Model</h1>
+    <div class="page-subtitle">
+      Masukkan data CTG baru untuk memprediksi kondisi kesehatan janin menggunakan model terbaik
+    </div>
+
+    <div class="model-meta-row">
+      <div class="model-meta-item">
+        <div class="model-meta-dot"></div>
+        Pipeline: MaxAbsScaler + SelectKBest (k=10) + KNN
+      </div>
+      <div class="model-meta-item">
+        <div class="model-meta-dot" style="background:#2D8A4E"></div>
+        Akurasi: 96.01%
+      </div>
+      <div class="model-meta-item">
+        <div class="model-meta-dot" style="background:#D4900C"></div>
+        Dataset: Fetal Health (CTG) — 2,126 data
+      </div>
+      <div class="model-meta-item">
+        <div class="model-meta-dot" style="background:#6B3FC4"></div>
+        {% if model_loaded %}
+        Model berhasil dimuat
+        {% else %}
+        <span style="color:#C0392B">Model gagal dimuat</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Main Layout -->
+<div class="container">
+  <form method="POST" action="{{ url_for('uji_model') }}" id="predictForm">
+    <div class="predict-layout">
+
+      <!-- ── Left: Feature Inputs ── -->
+      <div>
+        <h2 class="section-title" style="margin-bottom:24px;">
+          <div class="icon"></div>
+          Data Input CTG (21 Fitur)
+        </h2>
+
+        <div class="feature-grid">
+
+          <!-- Group: CTG Dasar -->
+          <div class="feature-section-hdr">
+            <div class="feature-section-hdr-bar"></div>
+            <span class="feature-section-hdr-label">CTG Dasar</span>
+          </div>
+
+          {% for feat in features[:7] %}
+          <div class="feature-group">
+            <div class="feature-label">{{ feat.label }}
+              {% if feat.unit %}<span style="font-weight:400; color:var(--text-muted)">({{ feat.unit }})</span>{% endif %}
+            </div>
+            <div class="feature-desc">{{ feat.desc }}</div>
+            <div class="feature-input-wrap">
+              <input
+                class="feature-input"
+                type="number"
+                id="{{ feat.name }}"
+                name="{{ feat.name }}"
+                value="{{ input_values[feat.name] }}"
+                min="{{ feat.min }}"
+                max="{{ feat.max }}"
+                step="{{ feat.step }}"
+                required
+              />
+              {% if feat.unit %}
+              <div class="feature-unit">{{ feat.unit }}</div>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+
+          <!-- Group: Variabilitas -->
+          <div class="feature-section-hdr">
+            <div class="feature-section-hdr-bar" style="background:#D4900C"></div>
+            <span class="feature-section-hdr-label">Variabilitas</span>
+          </div>
+
+          {% for feat in features[7:11] %}
+          <div class="feature-group">
+            <div class="feature-label">{{ feat.label }}
+              {% if feat.unit %}<span style="font-weight:400; color:var(--text-muted)">({{ feat.unit }})</span>{% endif %}
+            </div>
+            <div class="feature-desc">{{ feat.desc }}</div>
+            <div class="feature-input-wrap">
+              <input
+                class="feature-input"
+                type="number"
+                id="{{ feat.name }}"
+                name="{{ feat.name }}"
+                value="{{ input_values[feat.name] }}"
+                min="{{ feat.min }}"
+                max="{{ feat.max }}"
+                step="{{ feat.step }}"
+                required
+              />
+              {% if feat.unit %}
+              <div class="feature-unit">{{ feat.unit }}</div>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+
+          <!-- Group: Histogram -->
+          <div class="feature-section-hdr">
+            <div class="feature-section-hdr-bar" style="background:#2D8A4E"></div>
+            <span class="feature-section-hdr-label">Histogram CTG</span>
+          </div>
+
+          {% for feat in features[11:] %}
+          <div class="feature-group">
+            <div class="feature-label">{{ feat.label }}
+              {% if feat.unit %}<span style="font-weight:400; color:var(--text-muted)">({{ feat.unit }})</span>{% endif %}
+            </div>
+            <div class="feature-desc">{{ feat.desc }}</div>
+            <div class="feature-input-wrap">
+              <input
+                class="feature-input"
+                type="number"
+                id="{{ feat.name }}"
+                name="{{ feat.name }}"
+                value="{{ input_values[feat.name] }}"
+                min="{{ feat.min }}"
+                max="{{ feat.max }}"
+                step="{{ feat.step }}"
+                required
+              />
+              {% if feat.unit %}
+              <div class="feature-unit">{{ feat.unit }}</div>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+
+        </div><!-- /feature-grid -->
+      </div>
+
+      <!-- ── Right: Result Panel ── -->
+      <div class="result-panel">
+
+        <!-- Action buttons -->
+        <button type="submit" class="predict-btn" id="submitBtn">
+          Prediksi Kondisi Janin
+        </button>
+        <button type="button" class="reset-btn" onclick="resetDefaults()">
+          Reset ke Default
+        </button>
+
+        <!-- Result box -->
+        {% if result %}
+          {% if result.error is defined and result.error %}
+          <!-- Error state -->
+          <div class="result-box" style="border-color:#C0392B">
+            <div class="result-header" style="background:#FDEDEC">
+              <div class="result-label-title">Prediksi Gagal</div>
+              <div class="result-class" style="color:#C0392B; font-size:18px;">Error</div>
+            </div>
+            <div class="result-desc" style="color:#C0392B;">{{ result.error }}</div>
+          </div>
+
+          {% else %}
+          <!-- Success state -->
+          <div class="result-box has-result" style="--result-color: {{ result.color }}; border-color: {{ result.color }}">
+            <div class="result-header" style="background:{{ result.bg }}">
+              <div class="result-label-title">Hasil Prediksi</div>
+              <div class="result-class" style="color:{{ result.color }}">{{ result.label }}</div>
+              <div class="result-confidence" style="color:{{ result.color }}; opacity:0.8">
+                Confidence: {{ result.confidence }}%
+              </div>
+            </div>
+            <div class="result-desc">{{ result.desc }}</div>
+            <div class="prob-section">
+              <div class="prob-title">Probabilitas per Kelas</div>
+              <div class="prob-row">
+                {% for p in result.probabilities %}
+                <div class="prob-item">
+                  <div class="prob-item-header">
+                    <span style="color:{{ p.color }}">Kelas {{ p.class }}: {{ p.label }}</span>
+                    <span style="color:{{ p.color }}">{{ p.prob }}%</span>
+                  </div>
+                  <div class="prob-bar-bg">
+                    <div class="prob-bar-fill" style="width:{{ p.prob }}%; background:{{ p.color }};"></div>
+                  </div>
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+
+          {% endif %}
+        {% else %}
+        <!-- Placeholder (no prediction yet) -->
+        <div class="result-placeholder">
+          <div class="result-placeholder-icon">?</div>
+          <div style="font-size:14px; font-weight:600; color:var(--text); margin-bottom:6px;">Belum ada prediksi</div>
+          <div style="font-size:12px; line-height:1.6;">
+            Isi data CTG di atas, kemudian klik<br>
+            <strong>Prediksi Kondisi Janin</strong>
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Model Info Card -->
+        <div class="card card-sm" style="margin-top:4px;">
+          <h4 style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted); margin:0 0 12px;">Kelas Output CTG</h4>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div style="display:flex; gap:10px; align-items:flex-start;">
+              <div style="width:10px; height:10px; border-radius:50%; background:#2D8A4E; margin-top:3px; flex-shrink:0;"></div>
+              <div>
+                <div style="font-size:13px; font-weight:700; color:#2D8A4E;">Kelas 1 — Normal</div>
+                <div style="font-size:11px; color:var(--text-muted);">Detak jantung janin dalam kondisi normal</div>
+              </div>
+            </div>
+            <div style="display:flex; gap:10px; align-items:flex-start;">
+              <div style="width:10px; height:10px; border-radius:50%; background:#D4900C; margin-top:3px; flex-shrink:0;"></div>
+              <div>
+                <div style="font-size:13px; font-weight:700; color:#D4900C;">Kelas 2 — Suspect</div>
+                <div style="font-size:11px; color:var(--text-muted);">Perlu pemantauan lebih lanjut</div>
+              </div>
+            </div>
+            <div style="display:flex; gap:10px; align-items:flex-start;">
+              <div style="width:10px; height:10px; border-radius:50%; background:#C0392B; margin-top:3px; flex-shrink:0;"></div>
+              <div>
+                <div style="font-size:13px; font-weight:700; color:#C0392B;">Kelas 3 — Pathological</div>
+                <div style="font-size:11px; color:var(--text-muted);">Kondisi kritis, perlu penanganan segera</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /result-panel -->
+    </div><!-- /predict-layout -->
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Default values from Python
+const DEFAULTS = {
+  {% for feat in features %}
+  "{{ feat.name }}": {{ feat.default }},
+  {% endfor %}
+};
+
+function resetDefaults() {
+  Object.entries(DEFAULTS).forEach(([name, val]) => {
+    const el = document.getElementById(name);
+    if (el) el.value = val;
+  });
+}
+
+// Animate probability bars on page load if result exists
+window.addEventListener('DOMContentLoaded', () => {
+  const fills = document.querySelectorAll('.prob-bar-fill');
+  fills.forEach(el => {
+    const target = el.style.width;
+    el.style.width = '0%';
+    requestAnimationFrame(() => {
+      setTimeout(() => { el.style.width = target; }, 50);
+    });
+  });
+
+  // Submit button loading state
+  document.getElementById('predictForm').addEventListener('submit', () => {
+    const btn = document.getElementById('submitBtn');
+    btn.textContent = 'Memproses...';
+    btn.style.background = '#2D5BA8';
+    btn.disabled = true;
+  });
+});
+</script>
+{% endblock %}

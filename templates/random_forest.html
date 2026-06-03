@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+{% block title %}{{ data.name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-inner">
+    <div class="breadcrumb">
+      <a href="{{ url_for('index') }}">Overview</a>
+      <span class="breadcrumb-sep">/</span>
+      <span>Arsitektur ML</span>
+    </div>
+    
+    <div class="badge-algo" style="background:#F8EFE7; color:#B05D2C;">
+      Random Forest
+    </div>
+    
+    <h1 class="page-title">{{ data.name }}</h1>
+    <div class="page-subtitle">Diterapkan pada Dataset: <strong>{{ data.dataset }}</strong></div>
+  </div>
+</div>
+
+<div class="container" style="padding-top: 32px">
+
+  <div class="alert alert-info" style="margin-bottom:24px">
+    <div class="alert-icon"></div>
+    <div><strong>Catatan:</strong> {{ data.note }}</div>
+  </div>
+
+  <div class="grid-2">
+    <!-- Kolom Kiri -->
+    <div>
+      <section class="section" style="padding-top:0">
+        <h2 class="section-title"><div class="icon"></div> Dataset Info</h2>
+        <div class="card card-sm">
+          <div class="metrics-row" style="grid-template-columns: 1fr 1fr;">
+            <div class="metric-card">
+              <div class="metric-value" style="font-size:20px">{{ data.dataset_info.samples }}</div>
+              <div class="metric-label">Sampel</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-value" style="font-size:18px">{{ data.dataset_info.classes }}</div>
+              <div class="metric-label">Klasifikasi</div>
+            </div>
+          </div>
+          <h4 style="margin: 16px 0 8px; font-size: 13px; color: var(--text-muted); text-transform: uppercase;">Label Kelas</h4>
+          <div style="display:flex; flex-direction:column; gap:6px;">
+            {% for label in data.dataset_info.class_labels %}
+            <div style="display:flex; justify-content:space-between; font-size:13px; background:var(--bg-alt); padding:6px 12px; border-radius:4px;">
+              <span>{{ label }}</span>
+            </div>
+            {% endfor %}
+          </div>
+          <div style="font-size:13px; color:var(--text-soft); margin-top:12px;">
+            {{ data.dataset_info.note }}
+          </div>
+        </div>
+      </section>
+
+      <section class="section" style="padding-top:0">
+        <h2 class="section-title"><div class="icon"></div> General Workflow</h2>
+        <div class="card card-sm">
+          <div class="steps-list">
+            {% for step in data.preprocessing %}
+            <div class="step-item">
+              <div class="step-num" style="background:#B05D2C">{{ loop.index }}</div>
+              <div class="step-content">
+                <div class="step-title">{{ step.step }}</div>
+                <div class="step-desc">{{ step.desc }}</div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+
+      <!-- Hasil Evaluasi -->
+      <section class="section" style="padding-top:0">
+        <h2 class="section-title"><div class="icon"></div> Evaluasi Model (Dataset Sendiri)</h2>
+        <div class="card card-sm">
+          <div class="metrics-row" style="margin-bottom: 20px;">
+            <div class="metric-card" style="background:#F8EFE7">
+              <div class="metric-value" style="color:#B05D2C">{{ "%.2f"|format(data.own_result.accuracy) }}%</div>
+              <div class="metric-label" style="color:#B05D2C">Accuracy</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-value" style="color:var(--text)">{{ "%.2f"|format(data.own_result.precision) }}%</div>
+              <div class="metric-label">Precision</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-value" style="color:var(--text)">{{ "%.2f"|format(data.own_result.recall) }}%</div>
+              <div class="metric-label">Recall</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-value" style="color:var(--text)">{{ "%.2f"|format(data.own_result.f1) }}%</div>
+              <div class="metric-label">F1-Score</div>
+            </div>
+          </div>
+          
+          <h4 style="margin: 0 0 10px; font-size: 13px; color: var(--text-muted); text-transform: uppercase;">Per Kelas</h4>
+          <table style="font-size:12px">
+            <thead>
+              <tr>
+                <th>Kelas</th>
+                <th>Precision</th>
+                <th>Recall</th>
+                <th>F1-Score</th>
+                <th>Support</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for cls in data.own_result.per_class %}
+              <tr class="class-row-{{ loop.index0 }}">
+                <td style="font-weight:600">{{ cls.label }}</td>
+                <td>{{ cls.precision }}%</td>
+                <td>{{ cls.recall }}%</td>
+                <td>{{ cls.f1 }}%</td>
+                <td>{{ cls.support }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- Kolom Kanan -->
+    <div>
+      <section class="section" style="padding-top:0">
+        <h2 class="section-title"><div class="icon"></div> 5 Skenario Eksperimen</h2>
+        <div class="variant-grid" style="grid-template-columns: 1fr;">
+          {% for var in data.variants %}
+          <div class="variant-card" style="padding:16px;">
+            <div class="variant-name" style="color:#B05D2C">{{ var.name }}</div>
+            <div class="variant-desc">{{ var.desc }}</div>
+            <div class="variant-steps">
+              {% for step in var.steps %}
+              <div class="variant-step" style="background:#F8EFE7; color:#B05D2C">{{ step }}</div>
+              {% endfor %}
+            </div>
+            <div style="font-size:11px; color:var(--text-muted); margin-top:8px; font-family:'JetBrains Mono', monospace;">{{ var.params }}</div>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Chart Lintas Dataset -->
+  <section class="section" style="padding-top:0; padding-bottom: 48px">
+    <h2 class="section-title"><div class="icon"></div> Performa Lintas Dataset</h2>
+    <div class="cross-info">
+      <div>
+        Arsitektur <strong>{{ data.name }}</strong> yang dirancang untuk dataset <strong>{{ data.dataset }}</strong> 
+        ini diuji coba pada dataset anggota kelompok lainnya untuk membandingkan generalisasi model.
+      </div>
+    </div>
+    
+    <div class="chart-container">
+      <div class="chart-canvas-wrap" style="height:350px">
+        <canvas id="crossDatasetChart"></canvas>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const chartData = {{ data.chart | tojson }};
+const ctx = document.getElementById('crossDatasetChart').getContext('2d');
+
+new Chart(ctx, {
+  type: 'bar',
+  data: {
+    labels: chartData.labels,
+    datasets: [
+      {
+        label: 'Accuracy',
+        data: chartData.accuracy,
+        backgroundColor: '#B05D2C',
+        borderRadius: 4,
+      },
+      {
+        label: 'Precision',
+        data: chartData.precision,
+        backgroundColor: '#C47C4A',
+        borderRadius: 4,
+      },
+      {
+        label: 'Recall',
+        data: chartData.recall,
+        backgroundColor: '#D4A070',
+        borderRadius: 4,
+      },
+      {
+        label: 'F1-Score',
+        data: chartData.f1,
+        backgroundColor: '#E8C4A0',
+        borderRadius: 4,
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      tooltip: {
+        callbacks: {
+          label: ctx => ctx.raw != null ? `${ctx.dataset.label}: ${ctx.raw.toFixed(2)}%` : 'N/A'
+        }
+      }
+    },
+    scales: {
+      y: { min: 60, max: 100, ticks: { callback: v => v + '%' } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+{% block title %}{{ data.name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-inner">
+    <div class="breadcrumb">
+      <a href="{{ url_for('index') }}">Overview</a>
+      <span class="breadcrumb-sep">/</span>
+      <span>Arsitektur ML</span>
+    </div>
+    
+    <div class="badge-algo" style="background:#E8F6EE; color:#2D8A4E;">
+      Logistic Regression
+    </div>
+    
+    <h1 class="page-title">{{ data.name }}</h1>
+    <div class="page-subtitle">Diterapkan pada Dataset: <strong>{{ data.dataset }}</strong></div>
+  </div>
+</div>
+
+<div class="container" style="padding-top: 32px">
+  <div class="grid-2">
+    <!-- Kolom Kiri -->
+    <div>
+      <section class="section" style="padding-top:0">
+        <h2 class="section-title"><div class="icon"></div> Dataset Info</h2>
+        <div class="card card-sm">
+          <div class="metrics-row" style="grid-template-columns: 1fr 1fr;">
+            <div class="metric-card">
+              <div class="metric-value">{{ data.dataset_info.samples }}</div>
+              <div class="metric-label">Total Sampel</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-value">{{ data.dataset_info.features }}</div>
+              <div class="metric-label">Fitur Asli</div>
+            </div>
+          </div>
+          
+          <h4 style="margin: 20px 0 10px; font-size: 14px; font-weight: 600;">Distribusi Kelas (Sebelum vs Sesudah SMOTE)</h4>
+          <div class="grid-2" style="gap:10px">
+            <div style="background:var(--bg-alt); padding:12px; border-radius:var(--radius-sm)">
+              <div style="font-size:11px; color:var(--text-muted); font-weight:700; text-transform:uppercase; margin-bottom:6px">Sebelum (Train)</div>
+              <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:4px;">
+                <span>Liver Disease (1)</span> <strong>331</strong>
+              </div>
+              <div style="display:flex; justify-content:space-between; font-size:13px; color:#D4900C">
+                <span>Sehat (0)</span> <strong>132 (Minority)</strong>
+              </div>
+            </div>
+            <div style="background:#E8F6EE; padding:12px; border-radius:var(--radius-sm)">
+              <div style="font-size:11px; color:#2D8A4E; font-weight:700; text-transform:uppercase; margin-bottom:6px">Sesudah SMOTE</div>
+              <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:4px;">
+                <span>Liver Disease (1)</span> <strong>331</strong>
+              </div>
+              <div style="display:flex; justify-content:space-between; font-size:13px; color:#2D8A4E">
+                <span>Sehat (0)</span> <strong>331 (Balanced)</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" style="padding-top:0">
+        <h2 class="section-title"><div class="icon"></div> Preprocessing Workflow</h2>
+        <div class="card card-sm">
+          <div class="steps-list">
+            {% for step in data.preprocessing %}
+            <div class="step-item">
+              <div class="step-num" style="background:#2D8A4E">{{ loop.index }}</div>
+              <div class="step-content">
+                <div class="step-title">{{ step.step }}</div>
+                <div class="step-desc">{{ step.desc }}</div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Kolom Kanan -->
+    <div>
+      <section class="section" style="padding-top:0">
+        <h2 class="section-title"><div class="icon"></div> Feature Engineering Tambahan</h2>
+        <div class="card card-sm">
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            {% for feat in data.feature_engineering %}
+            <div style="background:var(--bg-alt); padding:10px 14px; border-radius:var(--radius-sm); border-left: 3px solid #2D8A4E">
+              <div style="font-weight:600; font-family:'JetBrains Mono', monospace; font-size:13px; color:var(--text)">{{ feat.feature }}</div>
+              <div style="font-size:12.5px; margin-top:4px; color:var(--text-soft)">{{ feat.desc }}</div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+
+      <section class="section" style="padding-top:0">
+        <h2 class="section-title"><div class="icon"></div> GridSearchCV</h2>
+        <div class="card card-sm">
+          <div class="alert alert-success" style="margin-bottom:16px">
+            <div class="alert-icon"></div>
+            <div>Mencari parameter optimal dengan <strong>{{ data.grid_search.cv }}-fold CV</strong> (Scoring: {{ data.grid_search.scoring }})</div>
+          </div>
+          <div class="params-grid">
+            <div class="param-item">
+              <div class="param-key">Best C</div>
+              <div class="param-val">{{ data.grid_search.best_C }}</div>
+            </div>
+            <div class="param-item">
+              <div class="param-key">Best Penalty</div>
+              <div class="param-val">{{ data.grid_search.best_penalty }}</div>
+            </div>
+            <div class="param-item">
+              <div class="param-key">Best CV AUC</div>
+              <div class="param-val" style="color:#2D8A4E">{{ data.grid_search.best_cv_auc }}</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" style="padding-top:0">
+        <h2 class="section-title"><div class="icon"></div> Evaluasi Model (Dataset Sendiri)</h2>
+        <div class="card card-sm">
+          <div class="metrics-row" style="margin-bottom: 20px;">
+            <div class="metric-card" style="background:#E8F6EE">
+              <div class="metric-value" style="color:#2D8A4E">{{ "%.2f"|format(data.own_result.accuracy) }}%</div>
+              <div class="metric-label" style="color:#2D8A4E">Accuracy</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-value" style="color:var(--text)">{{ "%.2f"|format(data.own_result.auc_roc) }}%</div>
+              <div class="metric-label">AUC-ROC</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-value" style="color:var(--text)">{{ "%.2f"|format(data.own_result.f1) }}%</div>
+              <div class="metric-label">F1-Score</div>
+            </div>
+          </div>
+          
+          <h4 style="margin: 0 0 10px; font-size: 13px; color: var(--text-muted); text-transform: uppercase;">Classification Report</h4>
+          <table style="font-size:12px">
+            <thead>
+              <tr>
+                <th>Kelas</th>
+                <th>Precision</th>
+                <th>Recall</th>
+                <th>F1-Score</th>
+                <th>Support</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for cls in data.own_result.per_class %}
+              <tr class="class-row-{{ loop.index0 }}">
+                <td style="font-weight:600">{{ cls.label }}</td>
+                <td>{{ cls.precision }}%</td>
+                <td>{{ cls.recall }}%</td>
+                <td>{{ cls.f1 }}%</td>
+                <td>{{ cls.support }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Chart Lintas Dataset -->
+  <section class="section" style="padding-top:0; padding-bottom: 48px">
+    <h2 class="section-title"><div class="icon"></div> Performa Lintas Dataset</h2>
+    <div class="cross-info">
+      <div>
+        Skenario (SMOTE + Feature Engineering + Logistic Reg) diuji pada dataset anggota lain.
+      </div>
+    </div>
+    
+    <div class="chart-container">
+      <div class="chart-canvas-wrap" style="height:350px">
+        <canvas id="crossDatasetChart"></canvas>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const chartData = {{ data.chart | tojson }};
+const ctx = document.getElementById('crossDatasetChart').getContext('2d');
+
+new Chart(ctx, {
+  type: 'bar',
+  data: {
+    labels: chartData.labels,
+    datasets: [
+      {
+        label: 'Accuracy',
+        data: chartData.accuracy,
+        backgroundColor: '#2D8A4E',
+        borderRadius: 4,
+      },
+      {
+        label: 'Precision',
+        data: chartData.precision,
+        backgroundColor: '#4AA36A',
+        borderRadius: 4,
+      },
+      {
+        label: 'Recall',
+        data: chartData.recall,
+        backgroundColor: '#72C28D',
+        borderRadius: 4,
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      tooltip: {
+        callbacks: {
+          label: ctx => ctx.raw != null ? `${ctx.dataset.label}: ${ctx.raw.toFixed(2)}%` : 'N/A'
+        }
+      }
+    },
+    scales: {
+      y: { min: 40, max: 100, ticks: { callback: v => v + '%' } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+</script>
+{% endblock %}
